@@ -11,7 +11,12 @@ pipeline {
                 checkout scm
             }
         }
-
+stage('Check Maven') {
+    steps {
+        bat 'mvn -version'
+        bat 'java -version'
+    }
+}
       
 
         stage('SonarQube Analysis') {
