@@ -1,0 +1,37 @@
+
+# 1. Trigger pipeline whenever code is pushed to main
+trigger:
+  - main
+
+# 2. Select build agent
+pool:
+  vmImage: 'ubuntu-latest'
+
+# 3. Pipeline execution steps
+steps:
+
+# Step 1: Configure Java
+- task: JavaToolInstaller@0
+  displayName: 'Install Java JDK 17'
+  inputs:
+    versionSpec: '17'
+    jdkArchitectureOption: 'x64'
+    jdkSourceOption: 'PreInstalled'
+
+# Step 2: Build Maven application
+- task: Maven@4
+  displayName: 'Build Maven Project'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'clean package'
+    publishJUnitResults: false
+
+# Step 3: Publish test results
+- task: PublishTestResults@2
+  displayName: 'Publish JUnit Test Results'
+  condition: succeededOrFailed()
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    failTaskOnFailedTests: true
+    testRunTitle: 'Java Calculator Tests'
